@@ -36,14 +36,14 @@ namespace Utils
 	inline int GPIO_A = 32;
 	inline int GPIO_B = 33;
 
-	inline std::string wifi_ssid = WIFI_SSID;
-	inline std::string wifi_password = WIFI_PASSWORD;
+	inline std::string wifi_ssid = SECRET_WIFI_SSID;
+	inline std::string wifi_password = SECRET_WIFI_PASSWORD;
 
 	inline std::string mqttConfigJson = R"({
-    "MQTT_SERVER_IP": ")" MQTT_SERVER_IP R"(",
-    "MQTT_PORT": )" MQTT_PORT_STR R"(,
-    "MQTT_USER": ")" MQTT_USER R"(",
-    "MQTT_PASSWORD": ")" MQTT_PASSWORD R"(",
+    "MQTT_SERVER_IP": ")" SECRET_MQTT_SERVER_IP R"(",
+    "MQTT_PORT": )" SECRET_MQTT_PORT_STR R"(,
+    "MQTT_USER": ")" SECRET_MQTT_USER R"(",
+    "MQTT_PASSWORD": ")" SECRET_MQTT_PASSWORD R"(",
     "MQTT_GYRO_TOPIC": "vehicle/gyro/telemetry",
     "MQTT_GYRO_COMMAND_TOPIC": "vehicle/gyro/command",
     "MQTT_REACTION_TOPIC": "vehicle/reaction/telemetry",
