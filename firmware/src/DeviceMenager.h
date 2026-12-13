@@ -3,7 +3,7 @@
 #include <Communication/http/httpHandler.h>
 #include <Communication/http/httpHandlerMock.h>
 #include <Communication/mqtt/mqttHandler.h>
-#include <Communication/wifi/wifiHandler.h>
+#include <WiFi.h>
 #include <ESC.h>
 #include <External/Nidec24HMotor.h>
 #include <External/display.h>
