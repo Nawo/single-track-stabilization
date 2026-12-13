@@ -1,0 +1,95 @@
+\chapter{Testy funkcjonalne i porównanie metod stabilizacji}
+
+Celem rozdziału jest ocena skuteczności dwóch metod stabilizacji pojazdów jednośladowych: za pomocą koła reakcyjnego oraz za pomocą żyroskopu. Analiza obejmuje zachowanie modeli w warunkach zakłóceń, dynamikę ruchu oraz zużycie energii.  
+
+\section{Problemy zaobserwowane przed testami}
+
+\paragraph{Model z kołem reakcyjnym:}  
+Układ stabilizacji działał poprawnie. Pojazd skutecznie przeciwdziałał wychyleniom, a drgania mechaniczne były niewielkie i nie wpływały na odczyty z czujników kąta. Konstrukcja mechaniczna była odporna na dynamiczne obciążenia.
+
+\paragraph{Model z żyroskopem:}  
+Pojawiły się silne drgania własne kół zamachowych z powodu niedokładnego wyważenia, co utrudniało odczyt danych z czujnika kąta MPU6050. Drgania te powodowały oscylacyjne zachowanie modelu, zwłaszcza przy wyższych prędkościach obrotowych kół, oraz zwiększone zużycie prądu.  
+Z tego względu nie udało się przeprowadzić pełnych testów w ruchu – pomiary były obarczone zbyt dużymi zakłóceniami i niestabilnością działania układu.
+
+\section{Próby redukcji wibracji}
+
+W celu ograniczenia wpływu drgań generowanych przez koła zamachowe podjęto szereg działań mających na celu poprawę jakości odczytów z czujnika kąta. 
+Przede wszystkim testowano różne sposoby mechanicznej izolacji sensora poprzez jego montaż na materiałach o właściwościach tłumiących, takich jak pianka, silikon czy elastyczne podkładki. 
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{figures/mpu6050_pianka.png}
+    \caption{Montaż czujnika MPU6050 na piance poliuretanowej}
+    \label{fig:mpu6050_pianka}
+\end{figure}
+Zastosowanie tych rozwiązań pozwalało częściowo zmniejszyć amplitudę drgań przenoszonych na czujnik, jednak nie eliminowało problemu całkowicie.
+
+Równolegle wprowadzono metody cyfrowego filtrowania sygnałów pomiarowych, obejmujące między innymi uśrednianie ruchome, filtr komplementarny oraz proste filtry dolnoprzepustowe. 
+Ich zastosowanie poprawiało stabilność sygnału w ograniczonym zakresie, lecz wibracje generowane przez koła zamachowe miały zbyt wysokie i nieregularne częstotliwości, przez co filtracja nie była wystarczająco skuteczna. 
+
+Problemy z drganiami pojawiały się zarówno przy niskich, jak i wysokich prędkościach obrotowych kół zamachowych, co uniemożliwiło jednoznaczne dostrojenie układu stabilizacji i przeprowadzenie pełnych testów dynamicznych modelu żyroskopowego.
+
+
+
+\section{Scenariusze testowe}
+
+Dla modelu z kołem reakcyjnym przeprowadzono pełny zestaw testów obejmujący zachowanie statyczne i dynamiczne.  
+W przypadku modelu żyroskopowego ograniczono się do testów wstępnych w warunkach statycznych, ponieważ przy próbach jazdy pojazd wpadał w silne oscylacje i nie pozwalał na uzyskanie wiarygodnych wyników.
+
+\subsection{Test statyczny równowagi – szturchanie ręką}
+
+Celem testu było sprawdzenie reakcji pojazdu na krótkotrwałe, manualne zakłócenia. Rejestrowano:
+\begin{itemize}
+    \item maksymalne wychylenie po szturchnięciu,
+    \item czas powrotu do pozycji neutralnej,
+    \item powtarzalność zachowania.
+\end{itemize}
+
+\subsection{Test dynamiczny – jazda po linii prostej i łuku}
+
+Celem testu było sprawdzenie stabilności podczas ruchu oraz zachowania układów stabilizacyjnych przy skręcaniu.  
+Test ten został w pełni przeprowadzony jedynie dla modelu z kołem reakcyjnym.  
+Dla modelu żyroskopowego ze względu na wspomniane wcześniej problemy ograniczono się do obserwacji jakości stabilizacji w krótkich próbach.
+
+\section{Wyniki testów}
+
+Poniższa tabela przedstawia zestawienie parametrów uzyskanych podczas testów. Wartości dla modelu żyroskopowego należy traktować orientacyjnie, ponieważ nie udało się przeprowadzić pełnych badań dynamicznych.
+
+\begin{table}[H]
+\centering
+\caption{Porównanie parametrów stabilizacji dla modeli z kołem reakcyjnym i żyroskopem}
+\label{tab:wyniki_stabilizacji}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Parametr} & \textbf{Koło reakcyjne} & \textbf{Żyroskop*} \\
+\hline
+Maksymalne wychylenie statyczne [$^\circ$] & 6 & 13 \\
+Średnie wychylenie dynamiczne [$^\circ$] & 1,2 & -- \\
+Czas powrotu do pozycji neutralnej [ms] & 300 & 450 \\
+Średni pobór energii [W] & 0,9 & 5 \\
+Stabilność podczas jazdy & średnia & -- \\
+\hline
+\end{tabular}
+\end{table}
+
+\noindent *Wyniki orientacyjne, testy dynamiczne nie zostały przeprowadzone.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/kolo_reakcyjne_wykres.png}
+    \caption{Odpowiedź układu z kołem reakcyjnym w stanie statycznym wraz z pomiarem poboru energii elektrycznej}
+    \label{fig:wykres_kolo_reakcyjne}
+\end{figure}
+
+\newpage
+
+\section{Analiza porównawcza}
+
+Na podstawie obserwacji i wyników testów można wyciągnąć następujące wnioski:
+\begin{itemize}
+    \item Model z kołem reakcyjnym wykazuje szybką i stabilną reakcję na zakłócenia, przy niskim poziomie drgań i umiarkowanym zużyciu energii.  
+    \item Model z żyroskopem osiągał większe maksymalne wychylenie tolerowane w warunkach statycznych, jednak nie udało się przeprowadzić pełnych testów dynamicznych ze względu na drgania mechaniczne i problemy z odczytem czujników. Zużycie prądu było znacząco wyższe, a stabilność ograniczona.
+\end{itemize}
+
+\section{Podsumowanie}
+
+Testy eksperymentalne wykazały, iż zastosowanie kół reakcyjnych w miniaturowym modelu pojazdu jednośladowego jest prostsze konstrukcyjnie i pozwala na uzyskanie wystarczającego momentu stabilizującego dla skutecznej stabilizacji pojazdu. W przypadku implementacji żyroskopu konstrukcja staje się bardziej złożona: wymaga precyzyjnego montażu ze względu na wysokie prędkości obrotowe, generuje dodatkową masę całkowitą pojazdu oraz zwiększa skomplikowanie układu mechanicznego, co może utrudniać integrację z pozostałymi komponentami.

@@ -1,0 +1,18 @@
+{
+    "timeStamp":"2024-11-22T18:30:35+01:00",
+    "sensors":[
+        {
+            "data":250,
+            "sensorID":"DistanceSensor1"
+        },
+        {
+            "data": 23,
+            "sensorID":"TemperatureSensor1"
+        },
+        {
+            "data": 1000,
+            "sensorID":"PressureSensor1"
+        }
+    ]
+}
+

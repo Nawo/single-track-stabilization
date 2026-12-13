@@ -1,0 +1,41 @@
+
+\chapter{Zakończenie}
+
+Celem pracy było opracowanie i zbadanie dwóch metod stabilizacji miniaturowych pojazdów jednośladowych: stabilizacji za pomocą koła reakcyjnego oraz stabilizacji żyroskopowej. W pracy skonstruowano dwa modele zdalnie sterowane, wydrukowane w technologii druku 3D, oraz opracowano oprogramowanie sterujące układami stabilizacji. Przeprowadzono testy funkcjonalne, obejmujące zarówno stabilizację w warunkach statycznych, jak i dynamicznych, a także próby samodzielnego wstania z pozycji leżącej.
+
+\section{Osiągnięcia pracy}
+
+Podczas testów funkcjonalnych stwierdzono, że:
+
+\begin{itemize}
+    \item Model z kołem reakcyjnym wykazuje bardzo stabilną reakcję na zakłócenia, zarówno w stanie statycznym, jak i podczas jazdy po linii prostej oraz po łuku. Oscylacje mechaniczne są minimalne, a czas powrotu do pozycji neutralnej krótki, co zapewnia przewidywalną i powtarzalną pracę układu stabilizacyjnego.
+    \item Model żyroskopowy, choć teoretycznie pozwala na generowanie większego momentu stabilizującego, w praktyce jest wrażliwy na niedokładne wyważenie kół zamachowych. Powoduje to oscylacje, zwiększone zużycie energii oraz wolniejszą reakcję na zakłócenia.
+    \item Próby samodzielnego wstania nie przyniosły pełnego sukcesu dla żadnego z modeli. Maksymalny kąt podniesienia wyniósł około 6$^\circ$ dla modelu z kołem reakcyjnym oraz 13$^\circ$ dla modelu żyroskopowego. Ograniczeniem była niewystarczająca wartość generowanego momentu oraz niedokładne wyważenie elementów obrotowych.
+\end{itemize}
+
+\section{Analiza porównawcza metod}
+
+Porównanie obu metod pozwala na sformułowanie kilku istotnych wniosków:
+
+\begin{itemize}
+    \item Koło reakcyjne zapewnia bardziej przewidywalną stabilizację przy mniejszym zużyciu energii oraz prostszej konstrukcji mechanicznej.  
+    \item Stabilizacja żyroskopowa wymaga bardzo precyzyjnego wyważenia kół zamachowych co ma ogromny wpływ na działanie całego układ.
+    \item Próby samodzielnego wstania wykazały, że obecne konfiguracje obu układów są niewystarczające do podniesienia pojazdu do pozycji pionowej, jednak istnieją realne możliwości poprawy poprzez zastosowanie mocniejszych silników, większych kół reakcyjnych, lepszego wyważenia oraz optymalizacji algorytmów sterowania.
+\end{itemize}
+
+\section{Wnioski końcowe}
+
+Podsumowując, praca potwierdziła, że miniaturowe pojazdy jednośladowe mogą być skutecznie stabilizowane zarówno za pomocą koła reakcyjnego, jak i żyroskopu. W warunkach testowych układ z kołem reakcyjnym okazał się bardziej przewidywalny, energooszczędny i odporny na drgania mechaniczne, natomiast stabilizacja żyroskopowa wymagała większej precyzji wykonania.
+
+Pomimo że próby samodzielnego wstania nie zakończyły się sukcesem, praca pozwoliła na zidentyfikowanie głównych ograniczeń mechanicznych i sterujących, co stanowi cenną wskazówkę dla dalszych badań i rozwoju autonomicznych pojazdów jednośladowych.  
+
+W przyszłości możliwe jest zwiększenie efektywności stabilizacji i samodzielnego wstania poprzez:
+
+\begin{itemize}
+    \item zastosowanie mocniejszych silników i większych kół reakcyjnych,
+    \item lepsze wyważenie kół zamachowych w układzie żyroskopowym,
+    \item optymalizację algorytmów sterowania momentem obrotowym,
+    \item integrację dodatkowych mechanizmów wspomagających podnoszenie pojazdu.
+\end{itemize}
+
+Ostatecznie, praca pokazuje, że wybór odpowiedniej metody stabilizacji zależy od priorytetów projektowych: niezawodności i prostoty w przypadku koła reakcyjnego lub teoretycznej mocy stabilizacji i dynamiki w przypadku układu żyroskopowego.

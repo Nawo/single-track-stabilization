@@ -1,0 +1,69 @@
+\chapter{Analiza możliwości samodzielnego wstawania}
+
+Jednym z najbardziej ambitnych celów w konstrukcji autonomicznych pojazdów jednośladowych jest ich zdolność do samodzielnego podnoszenia się z pozycji leżącej do pionu, bez udziału człowieka. 
+W niniejszym rozdziale przedstawiono wyniki eksperymentalnych prób realizacji tego zadania z wykorzystaniem dwóch opracowanych modeli: stabilizowanego żyroskopem oraz stabilizowanego za pomocą koła reakcyjnego. 
+
+\section{Założenia i warunki testowe}
+
+Testy samodzielnego wstawania przeprowadzono na gładkiej, poziomej powierzchni. Oba modele ustawiano w pozycji bocznej pod kątem około 30$^\circ$, co symulowało przewrócenie się pojazdu. 
+Następnie aktywowano układy stabilizacji w celu wygenerowania możliwie największego momentu obrotowego, który mógłby przywrócić model do pozycji pionowej.
+
+\section{Metoda z kołem reakcyjnym}
+
+\subsection{Opis eksperymentu}
+
+W przypadku modelu z kołem reakcyjnym zastosowano następującą procedurę: 
+najpierw rozpędzono koło reakcyjne do maksymalnej prędkości w jednym kierunku, a następnie gwałtownie zmieniono kierunek obrotów, co miało wygenerować impuls momentu podnoszącego.
+
+\subsection{Wyniki testów}
+
+Uzyskany efekt pozwolił na częściowe podniesienie modelu. Maksymalne wychylenie, z którego pojazd był w stanie powrócić do stabilnej pozycji, wynosiło około 6$^\circ$. 
+Wartość ta była niewystarczająca, aby zrealizować pełne samodzielne wstanie, jednak potwierdziła możliwość uzyskania dodatkowego momentu podnoszącego z koła reakcyjnego.
+
+\section{Metoda z żyroskopem}
+
+\subsection{Opis eksperymentu}
+
+W przypadku modelu żyroskopowego koła zamachowe rozpędzono do prędkości około 15\,000~obr/min. Następnie serwomechanizm gwałtownie zmieniał orientacje kół zamachowych, 
+przechodząc z położenia $+90^\circ$ do $-90^\circ$. Miało to na celu wykorzystanie maksymalnego efektu żyroskopowego przez jak najdłuższy czas do wygenerowania momentu zdolnego podnieść pojazd.
+
+\subsection{Wyniki testów}
+
+Przeprowadzony test wykazał możliwość uzyskania maksymalnego podniesienia wynoszącego około 13$^\circ$. 
+Choć efekt ten był większy niż w przypadku koła reakcyjnego, również nie wystarczył do pełnego samodzielnego wstania modelu. 
+
+\section{Analiza ograniczeń i możliwych usprawnień}
+
+
+\subsection{Koło reakcyjne}
+
+W przypadku metody wykorzystującej koło reakcyjne głównym ograniczeniem okazała się zbyt mała moc zastosowanego silnika. 
+Generowany moment obrotowy nie był wystarczający do samodzielnego wstawania pojazdu, mimo uzyskania częściowego efektu podnoszenia. 
+Dodatkowo, energia kinetyczna zgromadzona w kole była ograniczona przez jego stosunkowo niewielką średnicę i masę, co przekładało się na niski moment bezwładności.
+
+Możliwe usprawnienia w tym zakresie to:
+\begin{itemize}
+    \item zastosowanie silnika o większej mocy, zdolnego do szybszego rozpędzania i hamowania koła,
+    \item zwiększenie masy lub średnicy koła reakcyjnego, aby podnieść jego moment bezwładności i zgromadzić więcej energii kinetycznej,
+    \item optymalizacja sterowania zmianą kierunku obrotów, aby maksymalnie wykorzystać generowany impuls momentu.
+\end{itemize}
+
+\subsection{Żyroskop}
+
+
+W modelu z kołami zamachowymi głównym ograniczeniem była moc serwomechanizmu odpowiedzialnego za zmianę orientacji obrotu kół. 
+Zastosowanie mocniejszego serwomechanizmu oraz wykorzystanie przekładni o lepszym współczynniku prędkości obrotowej pozwoliłoby na osiągnięcie znacznie lepszych wyników w zakresie stabilizacji, 
+bez konieczności ingerencji w moc silników napędzających koła ani w konstrukcję samych kół zamachowych.
+
+Możliwe usprawnienia obejmują:
+\begin{itemize}
+    \item zastosowanie dokładniej wyważonych kół zamachowych, co zmniejszyłoby drgania i zwiększyło stabilność pracy,
+    \item użycie serwomechanizmów o większej prędkości i momencie, aby poprawić dynamikę zmiany położenia żyroskopów,
+    \item zwiększenie średnicy lub masy kół żyroskopowych, aby uzyskać większy moment bezwładności i tym samym większy potencjał stabilizacyjny.
+\end{itemize}
+
+\section{Podsumowanie}
+
+Próby samodzielnego wstawania wykazały, że oba zastosowane podejścia – oparte na kole reakcyjnym i żyroskopie – są w stanie wygenerować moment podnoszący, jednak w opisywanych modelach niewystarczający do przywrócenia pojazdu do pozycji pionowej. 
+Wyniki te potwierdzają złożoność problemu i wskazują, że skuteczne samodzielne wstawanie pojazdu wymaga zastosowania mocniejszych podzespołów z większymi zasobami energetycznymi.
+Obecne badania należy traktować jako wstępne rozpoznanie możliwości i ograniczeń konstrukcji miniaturowych pojazdów jednośladowych w tym zakresie.

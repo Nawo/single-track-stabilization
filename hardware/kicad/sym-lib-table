@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "esp32")(type "KiCad")(uri "${KIPRJMOD}/footprints/Custom library.pretty/ESP32-DEVKITC-32D.kicad_sym")(options "")(descr ""))
+)

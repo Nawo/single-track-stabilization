@@ -1,0 +1,106 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Bachelor's & Master's Thesis Template        %%
+%% Copyleft by Dawid Weiss & Marta Szachniuk    %%
+%% Faculty of Computing and Telecommunication   %%
+%% Poznan University of Technology, 2020        %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[polish,bachelor,a4paper,oneside]{ppfcmthesis}
+
+\usepackage[utf8]{inputenc}
+\usepackage[OT4]{fontenc}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{siunitx}
+
+
+% ----- BIBLIOGRAFIA -----
+\usepackage[backend=biber,style=ieee,sorting=ynt]{biblatex} 
+\addbibresource{bibliografia.bib} % tu podajesz nazwę swojego pliku .bib
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.99,0.99,0.99}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{green},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    % Polish letters in code comments (listings does not handle UTF-8 by itself)
+    literate={ą}{{\k{a}}}1 {ć}{{\'c}}1 {ę}{{\k{e}}}1 {ł}{{\l{}}}1 {ń}{{\'n}}1
+             {ó}{{\'o}}1 {ś}{{\'s}}1 {ź}{{\'z}}1 {ż}{{\.z}}1
+             {Ą}{{\k{A}}}1 {Ć}{{\'C}}1 {Ę}{{\k{E}}}1 {Ł}{{\L{}}}1 {Ń}{{\'N}}1
+             {Ó}{{\'O}}1 {Ś}{{\'S}}1 {Ź}{{\'Z}}1 {Ż}{{\.Z}}1
+}
+
+\lstset{style=mystyle}
+
+%--------------------------------------
+% Strona tytułowa
+%--------------------------------------
+
+\author{%
+   Roman Nawrot 
+   \album{153112} }
+\authortitle{}                                
+\title{%
+    % (tabular removed: newer LaTeX upper-cases its column spec inside \MakeUppercase)
+    \textbf{Metody stabilizacji pojazdów jednośladowych}\\
+    \textit{Methods of stabilizing a single-track vehicle}%
+}
+\ppsupervisor{~dr~hab.~inż.~Konrad Urbański} 
+\ppyear{2025}                                 
+
+\begin{document}
+
+\frontmatter\pagestyle{empty}%
+\maketitle\cleardoublepage%
+
+\tableofcontents* 
+\cleardoublepage 
+
+\mainmatter%
+\input{chapters/01-wstep.tex}
+\input{chapters/02-teoria.tex}
+\input{chapters/03-praca-wlasna.tex}
+\input{chapters/04-testy.tex}
+\input{chapters/05-samodzielne_wstawanie}
+\input{chapters/07-zakonczenie.tex}
+
+%--------------------------------------
+% Literatura
+%--------------------------------------
+\backmatter
+\nocite{*}
+
+\printbibliography[heading=bibintoc]
+
+\listoffigures
+\listoftables
+
+
+%--------------------------------------
+% Dodatki
+%--------------------------------------
+\cleardoublepage
+\appendix
+
+
+\end{document}

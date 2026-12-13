@@ -1,0 +1,918 @@
+\chapter{Implementacja}
+\label{chap:fizyczna_implementacja}
+
+W rozdziale tym przedstawiono fizyczną realizację dwóch miniaturowych pojazdów jednośladowych, które zostały zaprojektowane i wykonane na potrzeby niniejszej pracy. Zaprezentowano użyte komponenty elektroniczne i mechaniczne, zastosowaną technologię wytwarzania części, sposób montażu, dokumentację zdjęciową, schematy połączeń oraz uzasadnienia projektowych wyborów konstrukcyjnych.
+
+\section{Lista użytych komponentów}
+
+\subsection{Elementy elektroniczne}
+\begin{itemize}
+  \item \textbf{Mikrokontroler ESP32 DevKit v4} – główna jednostka sterująca pojazdu.  
+  Wyposażony w dwurdzeniowy procesor taktowany zegarem 240 MHz, 520 kB RAM oraz wbudowany moduł WiFi i Bluetooth, umożliwiający zdalne sterowanie i komunikację. \cite{ESP32}  
+
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{figures/esp32.jpg}
+    \caption{Mikrokontroler ESP32 DevKit v4}
+    \label{fig:esp32}
+\end{figure}
+
+  \item \textbf{Moduł IMU MPU6050 (żyroskop + akcelerometr)} – czujnik inercyjny wykorzystywany do pomiaru kąta nachylenia pojazdu.  
+  Zakres pomiarowy: żyroskop do $\pm250^\circ/s$ – $\pm2000^\circ/s$, akcelerometr do $\pm2g$ – $\pm16g$.  \cite{MPU6050}
+
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\linewidth]{figures/mpu6050.jpg}
+    \caption{Moduł IMU MPU6050}
+    \label{fig:mpu6050}
+\end{figure}
+
+  \item \textbf{Moduł INA226} – precyzyjny sensor do pomiaru natężenia prądu, napięcia i mocy w obwodzie zasilania.  
+  Zakres prądu do 1A (wersja z podstawowym rezystorem bocznikowym), dokładność rzędu 1 mA. \cite{INA226}
+
+      \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{figures/INA226.jpg}
+    \caption{Moduł INA226}
+    \label{fig:ina226}
+\end{figure}
+
+  \item \textbf{Przetwornica step-down MPI1584} – stabilizator napięcia typu buck, służący do zasilania elektroniki.  
+  Napięcie wejściowe: 4.5–28 V, napięcie wyjściowe regulowane 0.8–20 V, maksymalny prąd wyjściowy: 3 A.  
+
+        \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.23\linewidth]{figures/MP1584.jpeg}
+    \caption{Przetwornica step-down MPI1584}
+    \label{fig:mpi1584}
+\end{figure}
+
+  \item \textbf{Silnik BLDC NIDEC 24H} – silnik bezszczotkowy z kontrolerem PWM oraz enkoderem, wykorzystywany do napędu koła reakcyjnego lub głównego.  
+  Cechuje się dużą responsywnością i stabilną pracą przy niskich wibracjach. Prędkość obrotowa do 5 900 rpm
+
+          \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{figures/nidec24h.png}
+    \caption{Silnik BLDC NIDEC 24H}
+    \label{fig:nidec24h}
+\end{figure}
+
+  \item \textbf{Silniki BLDC XXD A2212} – silniki stosowane do napędu kół zamachowych.  
+  Napięcie pracy: 7.4–11.1 V, prędkość obrotowa: do ok. 15 000 rpm
+
+          \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\linewidth]{figures/bldc.jpg}
+    \caption{Silnik BLDC XXD A2212}
+    \label{fig:bldc}
+\end{figure}
+
+  \item \textbf{Sterowniki silników HW30A ESC} – elektroniczne regulatory obrotów dla silników BLDC A2212.  
+  Maksymalny prąd ciągły: 30 A, napięcie zasilania: 2–3S LiPo (7.4–11.1 V), wbudowany BEC 5 V.  
+
+              \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{figures/esc30a.jpg}
+    \caption{Sterownik silnika HW30A ESC}
+    \label{fig:esc30a}
+\end{figure}
+
+  \item \textbf{Serwomechanizmy MG995} – elementy sterujące osiami obrotu kół zamachowych oraz kierunkiem jazdy.  
+  Moment obrotowy: ok. 11 kg·cm przy 6 V, kąt obrotu: 0–180°, czas reakcji: 0.15 s/60°.
+
+            \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{figures/mg995.jpg}
+    \caption{Serwomechanizm MG995}
+    \label{fig:mg995}
+\end{figure}
+
+  \item \textbf{Akumulatory LiPo 7.4V 2200 mAh} – główne źródło zasilania pojazdu.  
+  Napięcie znamionowe: 7.4 V (2S), pojemność 2200 mAh
+
+              \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{figures/bateria.jpg}
+    \caption{Akumulator LiPo 7.4V 2200 mAh}
+    \label{fig:bateria}
+\end{figure}
+\end{itemize}
+
+\subsection{Elementy elektryczne}
+\begin{itemize}
+  \item Przewody elektryczne o przekroju 4~mm$^2$ do obwodów zasilających
+  \item Przewody elektryczne o przekroju 0,5~mm$^2$ do obwodów logicznych i komunikacyjnych
+  \item Złącza elektryczne typu BLS
+\end{itemize}
+
+
+\subsection{Elementy mechaniczne}
+\begin{itemize}
+  \item Elementy drukowane w technologii FDM z PLA
+  \item Łożyska kulkowe 608ZZ
+  \item Koła zamachowe stalowe o średnicy 50 mm, grubości 8 mm i masie 120 g każde
+  \item Śruby, podkładki i nakrętki M3, M4
+\end{itemize}
+
+              \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{figures/kolo_zamachowe.jpeg}
+    \caption{Koło zamachowe}
+    \label{fig:kolo_zamachowe}
+\end{figure}
+
+\section{Technologia wykonania}
+
+Wszystkie elementy konstrukcyjne (w tym koło reakcyjne) zostały zaprojektowane w programie \textit{Fusion 360} i wydrukowane w technologii FDM (Fused Deposition Modeling) na drukarce 3D \textit{Creality Ender 3 v2}. Do druku wykorzystano filament PLA w wersji złotej oraz czarnej o średnicy 1.75 mm, z następującymi parametrami:
+\begin{itemize}
+  \item Temperatura dyszy: 200°C
+  \item Temperatura stołu: 60°C
+  \item Wysokość warstwy: 0.2 mm
+  \item Wypełnienie: 15-30\%
+  \item Prędkość druku: 50 mm/s
+\end{itemize}
+
+            \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/drukarka.jpeg}
+    \caption{Proces druku 3D z wykorzystaniem Creality Ender 3 v2}
+    \label{fig:drukarka}
+\end{figure}
+
+Technologia FDM umożliwiła szybkie prototypowanie i łatwe nanoszenie modyfikacji. PLA wybrano ze względu na łatwość druku, wystarczającą sztywność i dostępność.
+
+\section{Projekty 3D}
+
+Projekty wykonane w programie Autodesk Fusion 360
+
+\subsection{Wspólna platforma pojazdów}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/platforma.PNG}
+    \caption{Projekt wspólnej platformy pojazdu}
+    \label{fig:platforma}
+\end{figure}
+
+\subsection{Żyroskop}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/zyroskop.PNG}
+    \caption{Projekt żyroskopu}
+    \label{fig:zyroskop}
+\end{figure}
+
+\subsection{Koło reakcyjne}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/kolo_reakcyjne.PNG}
+    \caption{Projekt koła reakcyjnego}
+    \label{fig:kolo_reakcyjne}
+\end{figure}
+
+\section{Zastosowanie dwóch kół zamachowych}
+
+W modelu z żyroskopem zastosowano dwa koła zamachowe obracające się w przeciwnych kierunkach. Głównym celem takiej konfiguracji było wyeliminowanie niepożądanej precesji pojazdu podczas skręcania, która występowałaby w przypadku zastosowania pojedynczego, szybko obracającego się koła zamachowego. 
+
+Przeciwnie obracające się wirniki generują przeciwstawne momenty pędu, które znoszą się wektorowo w osi pionowej. Dzięki temu układ stabilizujący nie wprowadza dodatkowych momentów zaburzających zmianę kierunku jazdy, a tor ruchu podczas skręcania pozostaje naturalny i niezakłócony przez efekt żyroskopowy.
+
+Dodatkową zaletą jest podwojenie siły stabilizującej. 
+
+Wadą tego rozwiązania jest zwiększona masa całkowita pojazdu.
+
+\section{Regulator liniowy PID}
+
+Do sterowania pojazdem jednośladowym został zastosowany regulator PID, którego klasyczna postać równania sterującego jest następująca:
+\begin{equation}
+    u(t) = K_p \cdot e(t) + K_i \int_0^t e(\tau) \, d\tau + K_d \cdot \frac{de(t)}{dt},
+\end{equation}
+gdzie:
+\begin{itemize}
+    \item $u(t)$ -- sygnał sterujący,
+    \item $e(t)$ -- błąd regulacji (różnica pomiędzy kątem rzeczywistym a zadanym),
+    \item $K_p$ -- wzmocnienie członu proporcjonalnego,
+    \item $K_i$ -- wzmocnienie członu całkującego,
+    \item $K_d$ -- wzmocnienie członu różniczkującego.
+\end{itemize}
+
+\subsection{Regulator dla koła reakcyjnego}
+
+W przypadku stabilizacji pojazdu z wykorzystaniem \textbf{koła reakcyjnego}, zastosowano klasyczny regulator PID. 
+Regulator wyznacza wartość sygnału sterującego odpowiadającą mocy silnika Nidec 24H w jednostkach PWM, w zakresie:
+\begin{equation}
+    u \in \langle -255, 255 \rangle,
+\end{equation}
+co odpowiada procentowej wartości mocy w obu kierunkach obrotu.
+
+Aby uzyskać bardziej stabilną odpowiedź, do algorytmu regulatora wprowadzono 
+dodatkową zmienną pomocniczą $accum$, pełniącą rolę \textbf{obserwatora stanu}. Jej zadaniem jest estymacja i powolne wygaszanie uchybu poprzez akumulację sygnału wyjściowego:
+\begin{equation}
+    accum = accum - \frac{u}{500}, \quad accum \in \langle -1, 1 \rangle.
+\end{equation}
+
+Następnie wartość $accum$ wykorzystywana jest do aktualizacji punktu zadania regulatora:
+\begin{equation}
+    Setpoint = -accum.
+\end{equation}
+
+Takie rozwiązanie poprawia stabilność układu oraz zapobiega nadmiernemu przesterowaniu regulatora PID.
+
+W trakcie strojenia regulatora PID dla układu stabilizacji dobrano następujące wartości parametrów:
+
+\begin{equation}
+K_p = 60, \quad K_i = 0.01, \quad K_d = 4.5
+\end{equation}
+
+Parametry te zostały ustalone eksperymentalnie w taki sposób, aby zapewnić możliwie szybkie i stabilne działanie układu przy minimalnych oscylacjach.
+
+
+
+\subsection{Regulator dla żyroskopu}
+
+W przypadku stabilizacji żyroskopowej konieczne było wprowadzenie modyfikacji wynikającej ze specyfiki działania 
+serwomechanizmu zmieniającego kąt wychylenia żyroskopu.
+
+Oprócz klasycznego działania regulatora PID, wprowadzono mechanizm \textbf{powrotu serwomechanizmu do pozycji neutralnej}, 
+realizowany przez stopniowe korygowanie punktu zadania:
+\begin{equation}
+    accum = \text{constrain}\left(accum + \frac{u}{15}, -0.5, 0.5\right),
+\end{equation}
+\begin{equation}
+    Setpoint = accum + 0.6.
+\end{equation}
+
+Ostateczna wartość sterowania serwomechanizmem ograniczona jest do przedziału:
+\begin{equation}
+    u \in \langle -90, 90 \rangle,
+\end{equation}
+a następnie przekształcana do zakresu sygnału sterującego:
+\begin{equation}
+    servoOutput = u + 90.
+\end{equation}
+
+Dzięki temu, przy dużych wychyleniach serwomechanizmu, algorytm „wymusza” powolny powrót układu do pozycji neutralnej, 
+co zapobiega długotrwałemu przebywaniu w skrajnych położeniach i zwiększa stabilność.
+
+Wstępnie dobrano następujące wartości parametrów regulatora PID:
+
+\begin{equation}
+K_p = 2, \quad K_i = 5, \quad K_d = 6
+\end{equation}
+
+Były to wartości przyjęte na etapie początkowych testów, które umożliwiły uruchomienie układu stabilizacji. 
+Nie zostały one jednak w pełni dostrojone do optymalnej pracy regulatora ze względu na problemy opisane w kolejnym rozdziale.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/pid_schemat.pdf}
+    \caption{Schemat regulatora PID}
+    \label{fig:pid}
+\end{figure}
+
+\subsection{Porównanie regulatorów}
+
+\begin{itemize}
+    \item \textbf{Koło reakcyjne:} sygnałem wyjściowym regulatora jest sygnał PWM odpowiadający zadanej mocy silnika w zakresie 0-100\%.
+    Regulator PID pracuje w formie klasycznej, jednak został rozszerzony o dodatkową zmienną \textit{accum}, 
+    pełniącą rolę obserwatora stanu. Dzięki temu punkt zadania jest dynamicznie korygowany, co zapobiega przesterowaniu 
+    i poprawia stabilność układu.
+    
+    \item \textbf{Żyroskop:} sygnałem wyjściowym regulatora jest kąt wychylenia serwomechanizmu. 
+    Regulator PID został zmodyfikowany poprzez dodanie mechanizmu powrotu serwa do pozycji neutralnej. 
+    Realizowane jest to przez powolną korektę punktu zadania z wykorzystaniem zmiennej \textit{accum}, 
+    która powoduje, że serwo nie utrzymuje długo skrajnych położeń, lecz dąży do środka zakresu pracy, 
+    co zwiększa niezawodność i stabilność układu.
+\end{itemize}
+
+
+\section{Schematy połączeń}
+
+Schematy wykanane za pomocą oprogramowania KiCad Schematic
+
+\subsection{Model z żyroskopem}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/schemat_zyroskop.pdf}
+    \caption{Schemat połączeń modelu z żyroskopem}
+    \label{fig:schemat_zyroskop}
+\end{figure}
+
+\subsection{Model z kołem reakcyjnym}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/schemat_kolo_reakcyjne.pdf}
+    \caption{Schemat połączeń modelu z kołem reakcyjnym}
+    \label{fig:schemat_kolo_reakcyjne}
+\end{figure}
+
+\section{Implementacja oprogramowania}
+
+Do implementacji oprogramowania pojazdu wykorzystano język C++ oraz system operacyjny czasu rzeczywistego \textbf{FreeRTOS} \cite{FreeRTOS}. Pozwala on na równoległe wykonywanie wielu zadań (ang.~\textit{tasks}) oraz zarządzanie ich priorytetami. Dzięki temu możliwe było rozdzielenie odpowiedzialności poszczególnych fragmentów programu na niezależne wątki, co poprawiło czytelność kodu oraz stabilność działania całego systemu.
+
+\subsection{Środowisko programistyczne}
+
+W celu implementacji oprogramowania sterującego zastosowano środowisko PlatformIO, które zostało uruchomione jako rozszerzenie w edytorze Visual Studio Code. Rozwiązanie to zapewnia znacznie większą elastyczność w porównaniu do klasycznego Arduino IDE \cite{ArduinoCore}, oferując m.in. zarządzanie bibliotekami, systemem kompilacji oraz automatyczne konfigurowanie środowiska dla wybranego mikrokontrolera (w tym przypadku ESP32).
+
+\subsection{Podział na zadania}
+Kod został podzielony na kilka głównych zadań, które uruchamiane są na dwóch rdzeniach mikrokontrolera ESP32:
+\begin{itemize}
+    \item \textbf{Setup Task} -- inicjalizacja konfiguracji oraz uruchomienie modułu WiFi,
+    \item \textbf{WiFi Task} -- utrzymywanie połączenia z siecią bezprzewodową,
+    \item \textbf{MQTT Task} -- komunikacja z brokerem MQTT (subskrypcja i publikacja danych),
+    \item \textbf{Read Sensors Task} -- cykliczny odczyt danych z czujników (MPU6050, INA226),
+    \item \textbf{PID Task} -- obliczanie wyjścia regulatora PID na podstawie kąta pochylenia. Do obliczania wyjścia regulatora wykorzystano standardową bibliotekę PID v1 \cite{ArduinoPID}
+    \item \textbf{Steering Motor Task} -- sterowanie silnikami (NIDEC 24H lub serwomechanizmem w zależności od modelu),
+    \item \textbf{Receive Data Task} -- obsługa pętli MQTT oraz odbiór komend sterujących.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/free_rtos_diagram.png}
+    \caption{Graficzne przedstawienie architektury systemu}
+    \label{fig:free_rtos_diagram}
+\end{figure}
+
+Do wymiany informacji pomiędzy zadaniami wykorzystano mechanizm \textbf{kolejek (ang.~queue)}. 
+Przykładowo:
+\begin{itemize}
+    \item dane z czujników trafiają do kolejki \texttt{sensorsDataQueue}, skąd pobiera je regulator PID,
+    \item konfiguracja regulatora PID oraz komendy sterujące są przesyłane przez kolejki \texttt{pidConfigQueue} oraz \texttt{steeringMotorQueue},
+    \item status połączenia WiFi i wiadomości MQTT również obsługiwane są z wykorzystaniem dedykowanych kolejek.
+\end{itemize}
+Takie rozwiązanie zapewnia synchronizację zadań i unikanie błędów wynikających z równoległego dostępu do danych.
+
+Stabilizacja pojazdu oparta została o klasyczny regulator PID, w którym:
+\begin{itemize}
+    \item wartością zadaną (\textit{Setpoint}) jest pozycja pionowa pojazdu,
+    \item wartością mierzoną (\textit{Input}) jest kąt pochylenia (\textit{roll}) odczytywany z czujnika MPU6050,
+    \item sygnałem wyjściowym (\textit{Output}) jest moc przekazywana na silnik reakcyjny lub pozycja serwomechanizmu.
+\end{itemize}
+
+Dzięki zastosowaniu FreeRTOS regulator działa w osobnym wątku, co pozwala na zachowanie stałego okresu próbkowania oraz szybką reakcję na zmiany sygnału wejściowego. W kodzie przewidziano możliwość dynamicznej zmiany parametrów regulatora PID (\(K_p\), \(K_i\), \(K_d\)) za pomocą komend przesyłanych przez protokół MQTT, co ułatwia strojenie układu w czasie rzeczywistym.
+
+Zastosowanie systemu FreeRTOS w połączeniu z architekturą opartą na kolejkach pozwoliło na:
+\begin{itemize}
+    \item izolację poszczególnych elementów programu,
+    \item łatwe rozszerzanie funkcjonalności o kolejne zadania,
+    \item deterministyczne działanie krytycznych fragmentów kodu (np.~obliczeń PID),
+    \item możliwość równoczesnej obsługi komunikacji sieciowej i zadań sterowania w czasie rzeczywistym.
+\end{itemize}
+
+
+\subsection{Zdalne sterowanie}
+
+Do realizacji zdalnego sterowania pojazdami wykorzystano architekturę opartą na brokerze komunikacyjnym MQTT \cite{Mosquitto} oraz platformie Node-RED \cite{NodeRED} uruchomionej w środowisku Docker \cite{Docker}. Rozwiązanie to zapewnia elastyczność, niezawodność i łatwość rozbudowy systemu.
+
+\subsubsection{Architektura systemu}
+
+Komunikacja odbywa się w modelu publikacja–subskrypcja, charakterystycznym dla protokołu MQTT.  
+\begin{itemize}
+    \item \textbf{Pojazd} pełni rolę klienta MQTT, subskrybując tematy związane z poleceniami sterującymi (np. prędkość silników, aktywacja stabilizacji) oraz publikując dane telemetryczne (np. kąt wychylenia, zużycie energii, status układu).  
+    \item \textbf{Broker MQTT} uruchomiony w kontenerze Dockera odpowiada za dystrybucję wiadomości pomiędzy klientami. Dzięki Dockerowi broker jest odseparowany od systemu operacyjnego, co ułatwia jego utrzymanie i przenośność.  
+    \item \textbf{Node-RED} działa jako interfejs użytkownika oraz warstwa logiki sterującej. Umożliwia tworzenie graficznych przepływów, które w prosty sposób łączą dane z czujników z elementami sterującymi pojazdem.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/node_red_architecture.jpeg}
+    \caption{Graficzna architektura systemu w Node-RED}
+    \label{fig:node_red_architecture}
+\end{figure}
+
+\subsubsection{Interfejs użytkownika}
+
+W Node-RED stworzono panel sterowania dostępny przez przeglądarkę internetową. Umożliwia on:
+\begin{itemize}
+    \item ręczne zadawanie prędkości i kierunku jazdy,
+    \item aktywację lub dezaktywację systemów stabilizacji,
+    \item manualne sterowanie mechanizmami stabilizacji
+    \item łatwą zmianę parametrów regulatora PID w czasie rzeczywistym
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/node_red_gyro.jpeg}
+    \caption{Interfejs użytkownika do sterowania pojazdem z żyroskopem}
+    \label{fig:node_red_gyro}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/node_red_reaction.jpeg}
+    \caption{Interfejs użytkownika do sterowania pojazdem z kołem reakcyjnym}
+    \label{fig:node_red_reaction}
+\end{figure}
+
+\subsubsection{Zalety zastosowanego rozwiązania}
+
+Wykorzystanie Dockera pozwoliło na łatwe uruchomienie zarówno brokera MQTT, jak i platformy Node-RED w odizolowanych kontenerach, co znacząco uprościło konfigurację systemu i zwiększyło jego niezawodność. Dzięki architekturze opartej na MQTT możliwe jest także łatwe skalowanie systemu oraz dodawanie kolejnych urządzeń lub czujników bez konieczności modyfikacji całej komunikacji.
+
+Zastosowane rozwiązanie zapewnia stabilną i elastyczną komunikację, a jednocześnie umożliwia intuicyjną obsługę pojazdu przez użytkownika oraz proste dostrajanie regulatora PID.
+
+
+\subsection{Wybrane fragmenty kodu}
+
+\subsubsection{Sterowanie silnikiem NIDEC 24H}
+
+\begin{lstlisting}[language=C++]
+
+#ifndef NIDEC24H_MOTOR_H
+#define NIDEC24H_MOTOR_H
+
+#include <Arduino.h>
+
+class Nidec24HMotor
+{
+public:
+	enum Direction
+	{
+		CW = HIGH,
+		CCW = LOW
+	};
+
+	Nidec24HMotor(uint8_t brakePin, uint8_t pwmPin, uint8_t dirPin, uint8_t encoderPinA, uint8_t encoderPinB,
+				  int encoderCPR = 100)
+		: pwmPin(pwmPin), dirPin(dirPin), brakePin(brakePin), encoderPinA(encoderPinA), encoderPinB(encoderPinB),
+		  encoderCPR(encoderCPR), lastRPMCheck(0), rpm(0), tickCount(0), lastEncoded(0), encDelta(0), currentDir(CW),
+		  brakeState(false)
+	{
+		setUpPins();
+		setDirection(CW); // Domyślny kierunek
+		stop();
+	}
+
+	void setUpPins()
+	{
+		pinMode(dirPin, OUTPUT);
+		pinMode(brakePin, OUTPUT);
+		pinMode(encoderPinA, INPUT_PULLUP);
+		pinMode(encoderPinB, INPUT_PULLUP);
+	}
+
+	void setDirection(Direction dir)
+	{
+		digitalWrite(dirPin, dir);
+		currentDir = dir;
+	}
+
+	void setPower(int speed)
+	{
+		brake(false);
+		setDirection(speed > 0 ? CCW : CW);
+
+		int pwmValue = 255 - abs(speed);
+		analogWrite(pwmPin, pwmValue);
+	}
+
+	void brake(bool on)
+	{
+		digitalWrite(brakePin, on ? LOW : HIGH); // LOW = aktywny hamulec
+		brakeState = on;
+	}
+
+	void stop()
+	{
+		setPower(0);
+		brake(true);
+	}
+
+	void updateEncoder(bool a, bool b)
+	{
+		int encoded = (a << 1) | b;
+		int sum = (lastEncoded << 2) | encoded;
+
+		switch(sum)
+		{
+		case 0b0001:
+		case 0b0111:
+		case 0b1110:
+		case 0b1000:
+			tickCount++;
+			encDelta++;
+			break;
+		case 0b0010:
+		case 0b0100:
+		case 0b1101:
+		case 0b1011:
+			tickCount--;
+			encDelta--;
+			break;
+		}
+		lastEncoded = encoded;
+	}
+
+	void updateRPM(unsigned long now = millis())
+	{
+		if(now - lastRPMCheck >= 100)
+		{
+			noInterrupts();
+			long delta = encDelta;
+			encDelta = 0;
+			interrupts();
+
+			rpm = (delta * 600.0) / encoderCPR;
+			lastRPMCheck = now;
+		}
+	}
+
+	double getRPM() const
+	{
+		return rpm;
+	}
+	long getTicks() const
+	{
+		return tickCount;
+	}
+	Direction getDirection() const
+	{
+		return rpm >= 0 ? CCW : CW;
+	} // zakładając: CCW = dodatni
+	bool isBrakeOn() const
+	{
+		return brakeState;
+	}
+
+	uint8_t getEncoderPinA() const
+	{
+		return encoderPinA;
+	}
+	uint8_t getEncoderPinB() const
+	{
+		return encoderPinB;
+	}
+
+private:
+	uint8_t pwmPin, dirPin, brakePin, encoderPinA, encoderPinB;
+	int encoderCPR;
+
+	volatile long tickCount;
+	volatile long encDelta;
+	unsigned long lastRPMCheck;
+	double rpm;
+	volatile int lastEncoded;
+
+	Direction currentDir;
+	bool brakeState;
+};
+
+#endif
+
+
+\end{lstlisting}
+
+\subsubsection{Odczyt IMU oraz obliczanie wyjścia PID}
+
+\begin{lstlisting}[language=C++]
+void DeviceMenager::readSensorsDataTaskImpl()
+{
+	sensorsData sensorsData;
+
+	// MPU6050 z DMP
+	MPU6050 mpu;
+	bool mpuReady = false;
+
+	while(!mpuReady)
+	{
+		if(Wire.begin(Utils::SDA_PIN, Utils::SCL_PIN) == false)
+		{
+			logger.error("Failed to initialize I2C bus");
+			vTaskDelay(pdMS_TO_TICKS(500));
+			continue;
+		}
+		if(!mpu.testConnection())
+		{
+			logger.error("Failed to connect to MPU6050! Retrying...");
+			vTaskDelay(pdMS_TO_TICKS(500));
+			continue;
+		}
+
+		uint8_t devStatus = mpu.dmpInitialize();
+		if(devStatus != 0)
+		{
+			logger.error("Failed to initialize DMP, status: %d. Retrying...");
+			vTaskDelay(pdMS_TO_TICKS(500));
+			continue;
+		}
+
+		// Stałe offsety
+		mpu.setXAccelOffset(844);
+		mpu.setYAccelOffset(1095);
+		mpu.setZAccelOffset(986);
+		mpu.setXGyroOffset(77);
+		mpu.setYGyroOffset(-5);
+		mpu.setZGyroOffset(31);
+
+		mpu.setDMPEnabled(true);
+		mpu.resetFIFO(); // bardzo ważne!
+		mpuReady = true;
+		logger.info("MPU6050 DMP initialized successfully");
+	}
+
+	uint16_t packetSize = mpu.dmpGetFIFOPacketSize();
+	uint16_t fifoCount = 0;
+	uint8_t fifoBuffer[64];
+	Quaternion q;
+	VectorFloat gravity;
+	float ypr[3];
+
+	// INA226
+	INA226 ina226;
+	if(!ina226.begin())
+	{
+		logger.error("Failed to initialize INA226 sensor");
+	}
+	else
+	{
+		logger.info("INA226 sensor initialized");
+	}
+
+	while(true)
+	{
+		if(xSemaphoreTake(mpuSemaphore, portMAX_DELAY) == pdTRUE)
+		{
+			uint16_t fifoCount = mpu.getFIFOCount();
+
+			if(fifoCount == 1024)
+			{
+				logger.error("FIFO overflow, resetting...");
+				mpu.resetFIFO();
+				continue;
+			}
+
+			while(fifoCount >= packetSize)
+			{
+				mpu.getFIFOBytes(fifoBuffer, packetSize);
+				fifoCount -= packetSize;
+			}
+
+			// ostatni pakiet w fifoBuffer
+			mpu.dmpGetQuaternion(&q, fifoBuffer);
+			mpu.dmpGetGravity(&gravity, &q);
+			mpu.dmpGetYawPitchRoll(ypr, &q, &gravity);
+
+			float roll = ypr[2] * 180.0f / M_PI;
+			sensorsData.roll = roll;
+
+			// Odczyt prądu i mocy
+			float current = ina226.getCurrent_mA();
+			sensorsData.current = current;
+			sensorsData.power = current * Utils::BATTERY_VOLTAGE;
+
+			reactionMotor.updateRPM();
+
+			// Logger
+			logger.measurement("Power (W)", sensorsData.power / 1000.0f);
+			logger.measurement("Roll (deg*10)", sensorsData.roll);
+			logger.measurement("Wheel RPN", reactionMotor.getRPM() / 10);
+
+			// Queue
+			if(xQueueOverwrite(sensorsDataQueue, &sensorsData) != pdTRUE)
+			{
+				logger.warning("Sensors data queue full, overwriting");
+			}
+		}
+
+		// Odczyt 100 Hz (zgodnie z DMP)
+	}
+}
+
+void DeviceMenager::PIDMotorTaskImpl()
+{
+	sensorsData sensorData;
+	PIDconfig pidConfig;
+
+#ifdef VEHICLE_TYPE_REACTION_WHEEL
+	float accum;
+	double Pk1 = 60, Ik1 = 0.01, Dk1 = 4.5;
+	double Input = 0, Output = 0, Setpoint = 0;
+	PID pid(&Input, &Output, &Setpoint, Pk1, Ik1, Dk1, DIRECT);
+	pid.SetMode(AUTOMATIC);
+	pid.SetOutputLimits(-255, 255);
+	pid.SetSampleTime(10);
+#elif defined(VEHICLE_TYPE_GYRO)
+	double accum = 0;
+	Pk1 = 60, Ik1 = 0.01, Dk1 = 4.5;
+	double Input = 0, Output = 0, Setpoint = 0;
+	PID pid(&Input, &Output, &Setpoint, Pk1, Ik1, Dk1, DIRECT);
+	pid.SetMode(AUTOMATIC);
+	pid.SetOutputLimits(-90, 90);
+	pid.SetSampleTime(10);
+#endif
+	while(true)
+	{
+		if(!autoMode)
+		{
+			vTaskDelay(pdMS_TO_TICKS(1000));
+			continue;
+		}
+
+		if(xQueueReceive(pidConfigQueue, &pidConfig, 0) == pdTRUE)
+		{
+			pid.SetTunings(pidConfig.Kp, pidConfig.Ki, pidConfig.Kd);
+		}
+
+		if(xQueueReceive(sensorsDataQueue, &sensorData, portMAX_DELAY) == pdTRUE)
+		{
+			Input = sensorData.roll;
+
+			if(Input > 20 || Input < -20)
+			{
+				reactionMotor.setPower(0);
+				logger.warning("Roll angle too high! Stopping reaction motor.");
+				continue;
+			}
+
+#ifdef VEHICLE_TYPE_GYRO
+			accum = constrain(accum + Output / 15, -0.5, 0.5);
+			Setpoint = accum + 0.6;
+			Output = constrain(Output, -90, 90);
+			double servoOutput = Output + 90;
+			gyroServo.write(servoOutput);
+			logger.measurement("PID output (gyro)", servoOutput);
+#elif defined(VEHICLE_TYPE_REACTION_WHEEL)
+			Setpoint = -accum;
+			accum = accum - (Output / 500);
+			accum = (constrain(accum, -1, 1));
+			pid.Compute();
+			reactionMotor.setPower(Output);
+			logger.measurement("PID output (motor)", Output);
+#endif
+		}
+	}
+}
+
+\end{lstlisting}
+
+\section{Montaż modeli}
+
+Po wykonaniu wszystkich komponentów przeprowadzono proces montażu. Komponenty zostały połączone ze sobą za pomocą śrub M3 oraz nakrętek. 
+
+Układ zasilania wyposażono w przetwornicę step-down, dostosowującą napięcie z akumulatora do poziomu bezpiecznego dla ESP32 i czujników (5V). Obwody mocy zostały odseparowane galwanicznie od obwodów logicznych.
+
+\subsection{Montaż koła reakcyjnego}
+
+Koło reakcyjne zostało zamontowane na wale silnika Nidec 24H i obciążone 12 śrubami i nakrętkami typu M4
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/kolo_reakcyjne_montaz.jpeg}
+    \caption{Montaż koła reakcyjnego }
+    \label{fig:kolo_reakcyjne_montaz}
+\end{figure}
+
+\subsubsection{Parametry koła reakcyjnego}
+
+\begin{tabular}{ll}
+    Masa & $m = 65 \,\text{g} = 0.065 \,\text{kg}$ \\
+    Średnica & $D = 100 \,\text{mm} = 0.100 \,\text{m}$ \\
+    Promień & $r = \dfrac{D}{2} = 50 \,\text{mm} = 0.050 \,\text{m}$ \\
+\end{tabular}
+
+\bigskip
+
+Przybliżając koło reakcyjne do modelu \textbf{pierścienia} (masa skupiona na zewnętrznej krawędzi), moment bezwładności względem osi obrotu wynosi:
+\[
+I = m r^2.
+\]
+
+Podstawiając wartości:
+\[
+I = 0.065 \cdot (0.050)^{2}
+  = 0.065 \cdot 0.0025
+  = 0.0001625 \,\text{kg·m}^{2}.
+\]
+
+\bigskip
+
+\noindent\textbf{Wynik:} $I \approx 0.0001625 \,\text{kg·m}^{2}$
+
+\bigskip
+\noindent
+\textbf{Uwaga dotycząca obliczeń:} Model ten nie jest idealny, ponieważ koło nie jest równomiernym pierścieniem.  
+W rzeczywistości ma ono dodatkowe elementy montażowe (śruby) rozmieszczone na zewnętrznej części, które zwiększają moment bezwładności względem czystego dysku, ale nie w sposób idealnie pierścieniowy.  
+Dlatego rzeczywisty moment bezwładności będzie zawierał się między wartością dla jednolitego dysku ($\approx 0.0000813 \,\text{kg·m}^{2}$) a wartością dla pierścienia ($\approx 0.0001625 \,\text{kg·m}^{2}$).
+
+
+
+\subsection{Montaż kół zamachowych}
+
+Koła zamachowe zostały osadzone na wałach silników BLDC XXD A2212 oraz przyklejone silikonem co miało skutkować potencjalną redukcją drgań
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/kolo_zamachowe_montaz.jpeg}
+    \caption{Montaż kół zamachowych}
+    \label{fig:montaz_kol_zamachowych}
+\end{figure}
+
+\subsubsection*{Parametry kół zamachowych}
+
+Każde koło ma następujące parametry:
+
+\begin{tabular}{ll}
+    Masa & $m = 120 \,\text{g} = 0.120 \,\text{kg}$ \\
+    Średnica & $D = 50 \,\text{mm} = 0.050 \,\text{m}$ \\
+    Promień & $r = \dfrac{D}{2} = 25 \,\text{mm} = 0.025 \,\text{m}$ \\
+\end{tabular}
+
+\bigskip
+
+Moment bezwładności jednego koła (jednolity dysk) obliczamy ze wzoru:
+\[
+I = \tfrac{1}{2} m r^2.
+\]
+
+Podstawiając wartości:
+\[
+I = \tfrac{1}{2} \cdot 0.120 \cdot (0.025)^2
+  = 0.060 \cdot 0.000625
+  = 0.0000375 \,\text{kg·m}^{2}.
+\]
+
+\bigskip
+
+\noindent\textbf{Wynik dla jednego koła:} $I \approx 0.0000375 \,\text{kg·m}^{2}$
+
+\bigskip
+
+Ponieważ zastosowano dwa identyczne koła zamachowe:
+\[
+I_{\text{całkowite}} = 2 \cdot I = 2 \cdot 0.0000375
+  = 0.000075 \,\text{kg·m}^{2}.
+\]
+
+\bigskip
+\noindent\textbf{Wynik końcowy:} $I_{\text{całkowite}} \approx 0.000075 \,\text{kg·m}^{2}$
+
+\subsection{Montaż łożysk w elementach ruchomych}
+
+W celu zminimalizowania strat energii wynikających z tarcia, wszystkie elementy ruchome modelu, takie jak koła oraz wahacze w konstrukcji stabilizowanej żyroskopowo, zostały osadzone na łożyskach kulkowych typu 608ZZ. 
+Łożyska te charakteryzują się podwójnym ekranowaniem (ZZ), co zabezpiecza je przed zanieczyszczeniami oraz umożliwia pracę przy stosunkowo wysokich prędkościach obrotowych przy zachowaniu niewielkich oporów ruchu. 
+Takie rozwiązanie pozwala na płynną i stabilną pracę układu, jednocześnie zwiększając jego trwałość.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figures/lozysko.jpeg}
+    \caption{Przykład montażu łożyska kulkowego typu 608ZZ w konstrukcji modelu}
+    \label{fig:lozysko}
+\end{figure}
+
+\section{Montaż komponentów elektronicznych}
+
+\subsection{Montaż komponentów elektronicznych}
+
+Wszystkie elementy elektroniczne zostały zamontowane na modelach poprzez przyklejenie silikonem do bagażników. 
+Połączenia elektryczne zostały wykonane za pomocą lutowania, a przewody między komponentami oraz do zasilania połączono przy użyciu złączek typu mini WAGO. 
+Do podłączenia przewodów z kół zamachowych do modułu ESP zastosowano złącza typu BLS, co umożliwia pewne i bezpieczne połączenie sygnałów oraz zasilania z możliwością łatwej zmiany połączenia.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figures/elektronika.jpeg}
+    \caption{Proces montażu komponentów elektronicznych}
+    \label{fig:elektronika}
+\end{figure}
+
+
+
+\section{Gotowe modele}
+
+\subsection{Model z kołem reakcyjnym}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/model_kolo_reakcyjne.png}
+    \caption{Model z kołem reakcyjnym}
+    \label{fig:model_kolo_reakcyjne}
+\end{figure}
+
+\subsection{Model z żyroskopem}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/model_z_zyroskopem.jpeg}
+    \caption{Model z żyroskopem}
+    \label{fig:model_z_zyroskopem}
+\end{figure}
+
+\subsection{Porównanie parametrów modeli}
+
+\begin{table}[H]
+    \centering
+    \small % zmniejszona czcionka
+    \begin{tabularx}{\linewidth}{|l|X|X|}
+        \hline
+        \textbf{Parametr} & \textbf{Model z kołem reakcyjnym} & \textbf{Model z żyroskopem} \\
+        \hline
+        Masa całkowita & 845 g & 1290 g \\
+        Wysokość & 190 mm & 190 mm \\
+        Długość & 350 mm & 350 mm \\
+        Położenie środka ciężkości & 70 mm & 70 mm \\
+        Wysokość środka ciężkości / całkowita wysokość & 36.8\% & 36.8\% \\
+        Różnica masy względem lżejszego modelu & --- & +52.7\% \\
+        \hline
+    \end{tabularx}
+    \caption{Porównanie parametrów modeli z kołem reakcyjnym i żyroskopem}
+    \label{tab:porownanie_modele}
+\end{table}

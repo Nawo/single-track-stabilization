@@ -1,0 +1,184 @@
+\chapter{Podstawy teoretyczne}
+
+Pojazdy jednośladowe, takie jak rowery i motocykle, ze względu na swoją geometrię konstrukcyjną są niestabilne w stanie statycznym. Utrzymanie pozycji pionowej wymaga wytworzenia momentu przeciwdziałającego sile grawitacji, która powoduje przechył pojazdu. W warunkach ruchu stabilność kierunkowa i boczna osiągana jest głównie dzięki automatycznemu skręcaniu kierownicy w stronę przechyłu — zjawisku wynikającemu z odpowiedniego kąta nachylenia główki ramy (tzw. trailu) oraz geometrii zawieszenia przedniego koła. Dodatkowo, choć w mniejszym stopniu, wpływ na stabilność ma również moment żyroskopowy generowany przez obracające się koła.
+
+W sytuacjach zatrzymania lub poruszania się z bardzo małą prędkością naturalne mechanizmy stabilizacji przestają być skuteczne, co wymusza zastosowanie aktywnych systemów stabilizujących, takich jak mechaniczne żyroskopy lub koła reakcyjne. Systemy te generują momenty stabilizujące w sposób niezależny od prędkości jazdy, co czyni je przydatnymi w konstrukcjach autonomicznych i eksperymentalnych.
+
+Problem stabilizacji pojazdów jednośladowych jest przedmiotem licznych prac badawczych w dziedzinie robotyki, mechatroniki oraz automatyki. Stosowane rozwiązania obejmują zarówno klasyczne regulatory PID, jak i bardziej zaawansowane podejścia wykorzystujące logikę rozmytą, sterowanie adaptacyjne czy metody oparte na sztucznej inteligencji.
+
+\section{Stabilizacja za pomocą żyroskopu}
+\label{sec:stabilizacja_zyroskop}
+
+Efekt żyroskopowy polega na dążeniu ciała obracającego się do zachowania orientacji osi obrotu w przestrzeni. W kontekście pojazdu jednośladowego, zjawisko to wykorzystywane jest do poprawy stabilności poprzez przeciwdziałanie wychyleniom od pionu. Gdy ciało wirujące (np. koło zamachowe lub koło pojazdu) doświadcza momentu zewnętrznego próbującego zmienić kierunek osi jego obrotu, powstaje moment żyroskopowy przeciwdziałający tej zmianie.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figures/zyroskop_teoria.pdf}
+    \caption{Schemat momentu żyroskopowego}
+    \label{fig:zyroskop_teoria}
+\end{figure}
+
+Moment żyroskopowy $M$ opisany jest wektorowym iloczynem momentu pędu i prędkości precesji \cite{Rozewicz2019}:
+
+\begin{equation}
+\overrightarrow{\mathbf{M}} = \mathbf{I} \cdot \overrightarrow{\omega} \times \overrightarrow{\Omega}
+\end{equation}
+
+gdzie:
+\begin{itemize}
+    \item $\mathbf{I}$ – tensor (lub w prostszym przypadku: wartość skalarną) momentu bezwładności wirnika względem osi obrotu,
+    \item $\overrightarrow{\omega}$ – wektor prędkości kątowej obrotu wirnika,
+    \item $\overrightarrow{\Omega}$ – wektor prędkości kątowej zmiany orientacji osi obrotu (tzw. precesji).
+\end{itemize}
+
+
+W przypadku uproszczonego modelu, gdy moment bezwładności $I$ i prędkości kątowe są znane w wartościach skalarnych, wzór można zapisać jako:
+
+
+\begin{equation}
+\overrightarrow{\mathbf{M}} = I \cdot \overrightarrow{\omega} \cdot \overrightarrow{\Omega} \cdot \sin(\theta)
+\end{equation}
+
+gdzie $\theta$ to kąt między wektorami $\omega$ i $\Omega$. W przypadku stabilizacji pojazdu, $\theta \approx 90^\circ$, więc $\sin(\theta) \approx 1$, co upraszcza wzór do:
+
+\begin{equation}
+\overrightarrow{\mathbf{M}}= I \cdot \overrightarrow{\omega} \cdot \overrightarrow{\Omega}
+\end{equation}
+
+Moment bezwładności wirnika zależy od jego geometrii. Dla najczęściej spotykanych przypadków:
+\begin{itemize}
+    \item cienki pierścień:
+    \begin{equation}
+    I = m r^2
+    \end{equation}
+    \item jednorodna tarcza:
+    \begin{equation}
+    I = \tfrac{1}{2} m r^2
+    \end{equation}
+\end{itemize}
+
+
+\noindent
+Z powyższego wynika, że moment żyroskopowy można zwiększyć poprzez:
+\begin{enumerate}
+    \item \textbf{Zwiększenie masy wirnika ($m$)} – im większa masa, tym większy moment bezwładności. Jednak masa wpływa bezpośrednio na całkowitą wagę pojazdu, co może być niekorzystne.
+    \item \textbf{Zwiększenie promienia wirnika ($r$)} – moment bezwładności rośnie z kwadratem promienia, co czyni ten parametr bardzo efektywnym. Niemniej jednak zwiększanie średnicy może prowadzić do problemów konstrukcyjnych i przestrzennych.
+    \item \textbf{Zwiększenie prędkości obrotowej wirnika ($\omega$)} – większa prędkość obrotowa silnika znacząco zwiększa moment żyroskopowy, lecz prędkość ta nie może być dowolnie duża ze względu na ograniczenia konstrukcyjne silnika jak i możliwość pojawiania się niepożądanych wibracji.
+    \item \textbf{Zwiększenie prędkości zmiany orientacji ($\Omega$)} – prędkość zmiany orientacji również jest efektywnym sposobem na zwiększenie momentu żyroskopowego.
+\end{enumerate}
+
+\noindent
+Z punktu widzenia projektowania systemu stabilizacji najefektywniejszym sposobem zwiększenia momentu żyroskopowego przy ograniczonych gabarytach i masie pojazdu jest:
+\begin{itemize}
+    \item stosowanie wirników o możliwie dużym promieniu,
+    \item zastosowanie materiałów o dużej gęstości (np. stal) przy jednoczesnym ograniczeniu masy całkowitej,
+    \item dobór silników o wysokiej prędkości obrotowej,
+    \item optymalizacja sterowania kątem ustawienia osi wirnika.
+\end{itemize}
+
+Dobrze zaprojektowany układ żyroskopowy może znacząco poprawić stabilność pojazdu jednośladowego w zakresie niskich prędkości, gdzie naturalny moment żyroskopowy generowany przez toczące się koła jest niewystarczający.
+
+\section{Stabilizacja za pomocą koła reakcyjnego}
+
+Koło reakcyjne (ang. \textit{reaction wheel}) to specjalny rodzaj wirnika zamontowanego na ramie
+pojazdu, który może zmieniać swoją prędkość obrotową w celu wygenerowania kontrolowanego
+momentu obrotowego. W przeciwieństwie do żyroskopu, który stabilizuje dzięki utrzymywaniu
+orientacji osi, koło reakcyjne działa poprzez zmianę swojego momentu pędu, co pozwala na aktywną
+korektę położenia pojazdu.
+
+Najbardziej odpowiednim kształtem koła reakcyjnego jest pierścień, ponieważ zapewnia największy moment bezwładności przy tej samej masie, co skutkuje mniejszym przyspieszeniem przy tym samym momencie. Teoretyczny moment bezwładności pierścienia $I_{\text{r}}$ można zapisać jako:
+\begin{equation}
+I_{\text{r}} = m_{\text{r}} \, r^2,
+\end{equation}
+gdzie $m_{\text{r}}$ to masa pierścienia, a $r$ jego promień.  
+
+Podczas przyspieszania koła silnik generuje moment obrotowy. Zgodnie z III zasadą dynamiki Newtona powstaje również moment reakcyjny działający na pojazd w przeciwnym kierunku. Moment ten można opisać równaniem:
+\begin{equation}
+M_{\text{m}} = I_{\text{r}} \, \dot{\omega}_{\text{m}},
+\end{equation}
+gdzie $\dot{\omega}_{\text{m}}$ jest przyspieszeniem kątowym koła reakcyjnego.  
+
+Poprzez regulację prędkości i przyspieszenia silnika można kontrolować kąt pochylenia pojazdu względem podłoża. W tym projekcie zastosowano model Newtonowski, który opisuje zależność:
+\begin{equation}
+I_{\text{c}} \, \ddot{\theta} = m_p g l \sin(\theta) - M_{\text{m}},
+\end{equation}
+gdzie $\theta$ to kąt wychylenia pojazdu, $I_{\text{c}}$ to całkowity moment bezwładności układu, $m_p$ to masa pojazdu, $g$ przyspieszenie ziemskie, a $l$ długość charakterystyczna (np. wysokość środka ciężkości).  
+
+Koło reakcyjne musi zgromadzić wystarczającą energię, aby pojazd nie przewrócił się do pozycji poziomej ($90^\circ$). Energia kinetyczna $T$ zgromadzona w kole wynosi:
+\begin{equation}
+T = \frac{1}{2} I_{\text{r}} \, \omega_{\max}^2,
+\end{equation}
+gdzie $\omega_{\max}$ to maksymalna prędkość obrotowa koła.  
+
+\textbf{}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{figures/kolo_reakcyjne_teoria.pdf}
+    \caption{Siła grawitacji działająca na pojazd z kołem reakcyjnym}
+    \label{fig:kolo_reakcyjne_teoria}
+\end{figure}
+
+Energia potencjalna, którą należy skompensować, odpowiada różnicy energii potencjalnej między położeniem równowagi a pozycją poziomą pojazdu:
+\begin{equation}
+V = m_p g \frac{l}{2}.
+\end{equation}
+
+
+
+Warunkiem skutecznej stabilizacji jest:
+\begin{equation}
+T \geq V.
+\end{equation}
+
+Na tej podstawie można wyznaczyć minimalną wymaganą masę koła reakcyjnego:
+\begin{equation}
+m_{\text{r,min}} = \frac{2 \, m_p g}{\omega_{\max}^2 \, r^2_{\text{r}}}.
+\end{equation}
+
+
+---
+
+Z powyższych zależności wynika, że skuteczność stabilizacji za pomocą koła reakcyjnego
+można zwiększyć poprzez:
+\begin{itemize}
+  \item zwiększenie promienia koła reakcyjnego (wzrost momentu bezwładności),
+  \item zwiększenie maksymalnej prędkości obrotowej $\omega_{\text{max}}$,
+  \item zastosowanie materiału o większej masie przy tym samym promieniu.
+\end{itemize}
+
+Metoda ta pozwala na niezależną od prędkości jazdy, precyzyjną i aktywną stabilizację
+pojazdu jednośladowego, co czyni ją szczególnie atrakcyjną w zastosowaniach mobilnych
+i kosmicznych.
+
+
+
+\section{Układy sensoryczne i sterowania}
+
+Dla zapewnienia skutecznej stabilizacji niezbędna jest dokładna wiedza o aktualnym stanie dynamicznym pojazdu. W tym celu stosuje się układy IMU (ang. Inertial Measurement Unit), składające się z:
+\begin{itemize}
+    \item akcelerometru – mierzącego przyspieszenia liniowe,
+    \item żyroskopu – mierzącego prędkości kątowe,
+    \item magnetometru – pomocniczo wyznaczającego orientację względem pola magnetycznego Ziemi.
+\end{itemize}
+
+Na podstawie danych z tych czujników realizowany jest algorytm estymacji kąta pochylenia, który następnie służy do obliczenia odpowiedniego sygnału sterującego dla silników lub serwomechanizmów. W praktyce najczęściej stosuje się filtry fuzji danych, np. filtr komplementarny lub filtr Kalmana, które pozwalają łączyć szybkie, ale dryfujące odczyty z żyroskopu ze stabilnymi, lecz zaszumionymi wskazaniami akcelerometru.
+
+\section{Porównanie metod}
+
+\begin{itemize}
+\item \textbf{Żyroskop} – po osiągnięciu zadanej prędkości obrotowej wirnika może działać pasywnie (utrzymanie obrotów), jednak łatwo uczynić go elementem aktywnym poprzez dodanie mechanizmu gimbala/serwomechanizmu, który kontroluje precesję osi wirnika. Wówczas generowany moment żyroskopowy opisuje wzór $M = I\,\omega\,\Omega$ i jest proporcjonalny do prędkości obrotowej wirnika $\omega$ oraz prędkości precesji $\Omega$ zadawanej przez serwo. Takie rozwiązanie pozwala na precyzyjne sterowanie momentem korekcyjnym, ale wymaga odpowiednio dobranego serwomechanizmu i konstrukcji przenoszącej siły wynikające z precesji.
+
+    \item \textbf{Koło reakcyjne} – umożliwia aktywną i precyzyjną kontrolę momentu korekcyjnego, lecz wymaga ciągłego dostarczania energii przy każdej korekcie oraz odpowiedniego algorytmu sterowania, by uniknąć nasycenia układu.
+\end{itemize}
+
+\section{Podsumowanie}
+
+Stabilizacja pojazdów jednośladowych to złożone zagadnienie łączące fizykę, mechanikę i automatykę. W pracy przedstawiono porównanie dwóch podejść do aktywnej stabilizacji: metody wykorzystującej żyroskop oraz metody opartej na kole reakcyjnym. 
+
+W projekcie zrealizowano dwa modele demonstracyjne: 
+\begin{enumerate}
+\item Model z \emph{żyroskopem sterowanym serwomechanizmem} (gimballed gyro) — koło zamachowe obracające się z dużą prędkością zmienia orientację za pomocą serwomechanizmu, co pozwala na generowanie precyzyjnie kontrolowanego momentu żyroskopowego. Rozwiązanie to umożliwia szybkie i ukierunkowane korekty położenia pojazdu, jednocześnie stawiając wysokie wymagania konstrukcyjne wobec konstrukcji oraz serwomechanizmu, które muszą wytrzymać i przenieść powstające siły.
+
+    \item model z \emph{kołem reakcyjnym} — moment korekcyjny uzyskuje się poprzez zmianę prędkości obrotowej wirnika; układ ten jest prostszy mechanicznie i pozwala na precyzyjne sterowanie momentem, jednak wymaga zastosowania silnika o dużej dynamice i odpowiedniej rezerwy energetycznej.
+\end{enumerate}
